@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {
-  AU, EARTH_STILL_ZOOM, LIGHT_YEAR, PLANETS, SUN, TAU, angularStep, clamp, earthDisplayRadius, mix, orbitXYZ, rad, smooth,
+  AU, EARTH_STILL_ZOOM, LIGHT_YEAR, PLANETS, SUN, TAU, angularStep, clamp, closeViewSpinScale, earthDisplayRadius, mix, orbitXYZ, rad, smooth,
 } from './model.js';
 import { SurfaceImagery } from './surface.js';
 import { SolarTravel, FLIGHT_VECTOR, travelStrength } from './travel.js';
@@ -462,7 +462,6 @@ export class Universe {
     // The heliocentric frame stays near zero, even at city altitude.
     this.galacticCenter.set(-GALACTIC_RADIUS*Math.cos(this.galaxyPhase),0,-GALACTIC_RADIUS*Math.sin(this.galaxyPhase))
       .applyQuaternion(this.galaxy.quaternion);
-    this.sun.spin = angularStep(this.sun.spin,step,SUN.rotateSeconds,SUN.demoSpin,demo);
     const layout = smooth(7.15,8.78,state.zoom) * (1-smooth(10.0,13.5,state.zoom));
     for (const body of this.worlds) {
       const { record:b } = body;
@@ -474,10 +473,6 @@ export class Universe {
         body.phase=seek.initial+seek.delta*blend;
         if (seek.progress>=1) state.earthSeek=null;
       }
-      // Keep Earth's surface and clouds in place while the Moon and sunlight keep moving.
-      const spinStep = b.id==='earth' && state.selected==='earth' ?
-        step*smooth(EARTH_STILL_ZOOM,5.75,state.zoom) : step;
-      body.spin = angularStep(body.spin,spinStep,b.rotateSeconds,b.demoSpin,demo);
       const axis = mix(b.semimajor,b.displayOrbit,layout);
       body.orbitAxis = axis;
       const moonPrimaryRadius=b.id==='earth'?earthDisplayRadius(state.zoom,b.radius,b.overviewRadius):b.radius;
@@ -591,8 +586,11 @@ export class Universe {
     if (allowClick) return [x,y];
   }
 
-  drawSolar(state,d) {
+  drawSolar(state,d,dt) {
     const z = state.zoom;
+    const spinTime=state.paused ? 0 : dt;
+    const focalPixels=this.height*.5/Math.tan(rad(this.camera.fov*.5));
+    const shortEdge=Math.max(1,Math.min(this.width,this.height));
     const schematic = smooth(7.25,8.7,z) * (1-smooth(9.48,11.1,z));
     const travel=travelStrength(z);
     const orbitAlpha = smooth(6.8,8.09,z)*(1-smooth(9.43,10.25,z))*(1-.86*travel);
@@ -602,6 +600,8 @@ export class Universe {
     this.setPosition(this.sun.root,this.sun.position,d);
     const sightline=V.copy(this.sun.root.position).sub(this.camera.position);
     const solarView=sightline.length();
+    const solarSpinTime=spinTime*closeViewSpinScale(sunRadius,solarView,focalPixels,shortEdge);
+    this.sun.spin=angularStep(this.sun.spin,solarSpinTime,SUN.rotateSeconds,SUN.demoSpin,state.demo);
     this.sun.root.visible = bodyAlpha>.006 && solarView>sunRadius*.65;
     // A distant Sun keeps its direction and angular size inside the render frustum.
     const solarDepth=Math.min(1,FAR*.68/Math.max(1,solarView));
@@ -630,8 +630,11 @@ export class Universe {
       const distance=loc.distanceTo(nearCamera);
       body.root.visible = bodyAlpha>.005 && distance<FAR*.46 && r>distance*.00032;
       body.root.scale.setScalar(r);
+      const earthInspection=earth && state.selected==='earth' ? smooth(EARTH_STILL_ZOOM,5.75,z) : 1;
+      body.spinScale=Math.min(earthInspection,closeViewSpinScale(r,distance,focalPixels,shortEdge));
+      body.spin=angularStep(body.spin,spinTime*body.spinScale,b.rotateSeconds,b.demoSpin,state.demo);
       body.surface.rotation.y=body.spin;
-      const pixelR = this.height*.5 / Math.tan(rad(this.camera.fov*.5)) * r/Math.max(.02,distance);
+      const pixelR = focalPixels*r/Math.max(.02,distance);
       const labels = body.root.visible ? smooth(.6,4.3,pixelR)*(1-smooth(49,190,pixelR)) : 0;
       const p=this.labelAt(body.label,loc,labels,Math.min(pixelR+7,46),true);
       if (p && pixelR>1) this.visibleBodies.push([b.id,...p,clamp(pixelR+13,20,62)]);
@@ -763,7 +766,7 @@ export class Universe {
     this.earthScene.calculate(state,orbitTime);
     this.drawDistance=this.calcCamera(state);
     this.mapDetail=this.imagery.update(dt,now,state.zoom,state.place,this.frameSubject==='earth');
-    this.drawSolar(state,this.drawDistance);
+    this.drawSolar(state,this.drawDistance,orbitTime);
     this.earthScene.updateLighting(state);
     this.earthScene.drawGuides(state,this.drawDistance);
     this.drawGalaxy(state,this.drawDistance);

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { angularStep, earthDisplayRadius, orbitXYZ, settleZoom, OVERVIEW, MIN_ZOOM, MAX_ZOOM, PLANETS, TAU } from '../src/model.js';
+import { angularStep, closeViewSpinScale, earthDisplayRadius, orbitXYZ, settleZoom, OVERVIEW, MIN_ZOOM, MAX_ZOOM, PLANETS, TAU } from '../src/model.js';
 
 test('continuous zoom keeps intervening distances in either direction', () => {
   for (const [start, end] of [[MIN_ZOOM, MAX_ZOOM], [MAX_ZOOM, MIN_ZOOM]]) {
@@ -17,6 +17,16 @@ test('travel damping retains fractional wheel and pinch inputs', () => {
   const a = settleZoom(7.333, 7.338, 1/60);
   assert(a>7.333 && a<7.338);
   assert.equal(settleZoom(7.333,7.333,1/60),7.333);
+});
+
+test('apparent size eases spin to a stop at two thirds of the short viewport edge', () => {
+  const focal=240, edge=480;
+  const rate=(radius,diameter)=>closeViewSpinScale(radius,radius*Math.hypot(1,1/diameter),focal,edge);
+  assert.equal(rate(1,.50),1);
+  assert(rate(1,.60)>0 && rate(1,.60)<1);
+  assert.equal(rate(1,2/3),0);
+  assert.equal(rate(7,2/3),0);
+  assert.equal(closeViewSpinScale(1,.8,focal,edge),0);
 });
 
 test('physical and demonstration periods preserve orbit and spin directions', () => {

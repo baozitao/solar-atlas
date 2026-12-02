@@ -17,6 +17,12 @@ export function smooth(min, max, value) {
   return t * t * (3 - 2 * t);
 }
 
+export function closeViewSpinScale(radius, distance, focalPixels, shortEdge) {
+  if (distance<=radius) return 0;
+  const silhouette = 2*focalPixels*radius/Math.sqrt((distance-radius)*(distance+radius));
+  return 1-smooth(.52,2/3,silhouette/shortEdge);
+}
+
 // Damping handles small wheel deltas; a speed limit preserves intermediate scales on a long seek.
 // Taper the overview exaggeration in distance space while apparent size grows.
 // Near the globe the physical radius takes over continuously.

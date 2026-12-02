@@ -479,6 +479,8 @@ function updateHud() {
         caption=Math.abs(north)<2?'太阳接近直射赤道，南北半球受光相近。':
           north>0?'北极倾向太阳，北半球受光更多。':'北极背向太阳，南半球受光更多。';
       } else caption=z<=EARTH_STILL_ZOOM ? '拖动查看地球，太阳光影和月球继续变化。' : '亮面朝向太阳，地轴倾斜 23.44°。';
+    } else if (inProfile && universe.all.get(current.id).spinScale===0) {
+      caption='拖动查看行星表面，拉远后恢复自转。';
     }
     objectName=current.name; objectType=current.type; field='天体直径';
     value=fmtNumber.format(current.radius*2)+' km'; note=current.note;
