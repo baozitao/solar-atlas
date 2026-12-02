@@ -3,10 +3,10 @@ import { LIGHT_YEAR, MAX_ZOOM, TAU, smooth } from './model.js';
 import { cosmicCatalog, cosmicTypes } from './cosmic-catalog.js';
 
 const layers = [
-  { range:[.72e6,18e6], fade:[18.42,19.43,20.15,21.23], count:3200, exposure:.48 },
-  { range:[13e6,230e6], fade:[19.60,20.69,21.65,22.54], count:23800, exposure:.35 },
-  { range:[160e6,2.8e9], fade:[20.67,21.68,22.00,23.40], count:63000, exposure:.22 },
-  { range:[1.9e9,13e9], fade:[21.45,22.64,24,25], count:222000, exposure:.45 },
+  { range:[.72e6,18e6], fade:[18.42,19.43,20.15,21.23], count:4600, exposure:.44 },
+  { range:[13e6,230e6], fade:[19.60,20.69,21.65,22.54], count:32400, exposure:.31 },
+  { range:[160e6,2.8e9], fade:[20.67,21.68,22.00,23.40], count:84000, exposure:.20 },
+  { range:[1.9e9,13e9], fade:[21.45,22.64,24,25], count:296000, exposure:.43 },
 ];
 const featuredIndexPositions=[[-.40,.16],[.25,.29],[-.30,-.19],[.29,.07]];
 
@@ -24,42 +24,57 @@ const landmarks = [
 
 const vertex = `
   attribute float brilliance;
-  attribute float extent;
   varying vec3 hue;
-  varying float light, shape;
+  varying float light;
+  uniform float density;
+  #ifndef SKY_BACKDROP
+  attribute float extent;
+  varying float shape;
   varying vec2 axis;
-  uniform float lensPixels, density, wide, backdrop;
+  uniform float lensPixels, wide;
+  #endif
   #include <common>
   #include <logdepthbuf_pars_vertex>
   void main() {
     vec4 view = modelViewMatrix*vec4(position,1.0);
-    float depth=-view.z;
     gl_Position=projectionMatrix*view;
     #include <logdepthbuf_vertex>
-    float angular=lensPixels*extent*length(modelMatrix[0].xyz)/max(depth,0.025);
-    float sampling=1.15+brilliance*mix(4.45,3.2,wide)+backdrop*.85;
-    float detail=smoothstep(.72+wide*.13,.98,brilliance);
-    gl_PointSize=clamp(max(sampling+detail*4.5,angular),1.12,14.0);
     hue=color;
     light=brilliance*density;
+    #ifdef SKY_BACKDROP
+    gl_PointSize=2.35+brilliance*2.1;
+    #else
+    float angular=lensPixels*extent*length(modelMatrix[0].xyz)/max(-view.z,0.025);
+    float sampling=1.15+brilliance*mix(4.45,3.2,wide);
+    float detail=smoothstep(.72+wide*.13,.98,brilliance);
+    gl_PointSize=clamp(max(sampling+detail*4.5,angular),1.12,14.0);
     float angle=position.x*83.0+position.y*27.0;
     axis=vec2(cos(angle),sin(angle));
     shape=detail;
+    #endif
   }
 `;
 const fragment = `
   varying vec3 hue;
-  varying float light, shape;
+  varying float light;
+  #ifndef SKY_BACKDROP
+  varying float shape;
   varying vec2 axis;
+  #endif
   #include <logdepthbuf_pars_fragment>
   void main() {
     #include <logdepthbuf_fragment>
     vec2 p=2.0*gl_PointCoord-1.0;
     float r=dot(p,p);
+    #ifdef SKY_BACKDROP
+    float falloff=max(0.0,1.0-r);
+    gl_FragColor=vec4(hue,light*falloff*falloff*falloff);
+    #else
     float along=dot(p,axis);
     float ellipse=r+along*along*shape*2.8;
     float core=exp(-r*10.5)*0.82+exp(-ellipse*3.3)*(0.20+shape*0.32);
     gl_FragColor=vec4(hue,light*core*(1.0-smoothstep(.67,1.0,r)));
+    #endif
     #include <colorspace_fragment>
   }
 `;
@@ -81,7 +96,8 @@ function makeField(config,index) {
   const next=random(917371+index*8213);
   const [inner,outer]=config.range;
   const points=new Float32Array(config.count*3), colors=new Float32Array(points.length);
-  const intensity=new Float32Array(config.count), extent=new Float32Array(config.count);
+  const intensity=new Float32Array(config.count);
+  const extent=config.background?null:new Float32Array(config.count);
   const palette=['#98c8f5','#deeaff','#ffd7af','#e8ac85','#aab6f5','#6688c2','#fff4df','#d9ace2']
     .map(hex=>new THREE.Color(hex));
   // Use clustered filaments mixed with a sparser population in the space between them.
@@ -97,15 +113,17 @@ function makeField(config,index) {
     p.toArray(points,i*3);
     const tint=palette[Math.floor(next()*palette.length)];
     tint.toArray(colors,i*3);
-    intensity[i]=config.background ? .54+.46*next()**3 : .12+.88*next()**4.1;
-    extent[i]=(23_000+next()**2*109_000)/outer;
+    intensity[i]=config.background ? .42+.58*next()**3.2 : .12+.88*next()**4.1;
+    if (extent) extent[i]=(23_000+next()**2*109_000)/outer;
   }
   const geometry=new THREE.BufferGeometry();
   for (const [key,value,itemSize] of [
-    ['position',points,3],['color',colors,3],['brilliance',intensity,1],['extent',extent,1],
+    ['position',points,3],['color',colors,3],['brilliance',intensity,1],
   ]) geometry.setAttribute(key,new THREE.BufferAttribute(value,itemSize));
+  if (extent) geometry.setAttribute('extent',new THREE.BufferAttribute(extent,1));
   const material=new THREE.ShaderMaterial({
-    uniforms:{lensPixels:{value:600},density:{value:0},wide:{value:wide?1:0},backdrop:{value:config.background?1:0}},
+    defines:config.background?{SKY_BACKDROP:1}:{},
+    uniforms:{lensPixels:{value:600},density:{value:0},wide:{value:wide?1:0}},
     vertexShader:vertex,fragmentShader:fragment,
     vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,
   });
@@ -130,7 +148,7 @@ export class ExtragalacticSpace {
     this.universe=universe;
     this.fields=layers.map(makeField);
     for(const {cloud} of this.fields) universe.scene.add(cloud);
-    this.backdrop=makeField({range:[8e9,13e9],count:125000,background:true},4);
+    this.backdrop=makeField({range:[8e9,13e9],count:520000,background:true},4);
     this.backdrop.cloud.scale.setScalar(28);
     universe.scene.add(this.backdrop.cloud);
     this.milkyWay=marker(universe,'#ffd691');
@@ -237,10 +255,9 @@ export class ExtragalacticSpace {
     const height=u.height*u.renderer.getPixelRatio();
     const focal=height/(2*Math.tan(THREE.MathUtils.degToRad(u.camera.fov*.5)));
     const deepBrightness=.70+.30*smooth(.52,1.2,u.camera.aspect);
-    const backgroundExposure=.29+.51*smooth(8.65,16,z)-.27*smooth(21.85,22.9,z);
+    const backgroundExposure=.33+.37*smooth(8.65,16,z)-.09*smooth(21.85,22.9,z);
     const backgroundAlpha=smooth(3.35,4.43,z)*backgroundExposure*deepBrightness;
     this.backdrop.cloud.visible=backgroundAlpha>.004;
-    this.backdrop.material.uniforms.lensPixels.value=focal;
     this.backdrop.material.uniforms.density.value=backgroundAlpha;
     let active=0, points=0;
     for(const {cloud,material,config} of this.fields) {
