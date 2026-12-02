@@ -422,6 +422,7 @@ export class Universe {
       body.phase = angularStep(body.phase,step,b.orbitSeconds,b.demoOrbit,demo);
       if (b.id==='earth' && state.earthSeek) {
         const seek=state.earthSeek;
+        seek.progress=Math.min(1,seek.progress+dt/1.10);
         const blend=smooth(0,1,seek.progress);
         body.phase=seek.initial+seek.delta*blend;
         if (seek.progress>=1) state.earthSeek=null;
@@ -676,8 +677,10 @@ export class Universe {
   }
 
   draw(dt, now, state) {
-    this.updateOrbits(dt,state);
-    this.earthScene.calculate(state,dt);
+    // Ease the simulation to a standstill over Earth's surface, including its lighting.
+    const orbitTime=state.selected==='earth' ? dt*smooth(2.75,3.45,state.zoom) : dt;
+    this.updateOrbits(orbitTime,state);
+    this.earthScene.calculate(state,orbitTime);
     this.drawDistance=this.calcCamera(state);
     this.mapDetail=this.imagery.update(dt,now,state.zoom,state.place,this.frameSubject==='earth');
     this.drawSolar(state,this.drawDistance);
@@ -685,7 +688,7 @@ export class Universe {
     this.earthScene.drawGuides(state,this.drawDistance);
     this.drawGalaxy(state,this.drawDistance);
     this.extragalactic.draw(state.zoom,this.drawDistance);
-    this.travel.draw(dt,state,this.drawDistance,this.focus,this.width,this.height);
+    this.travel.draw(orbitTime,state,this.drawDistance,this.focus,this.width,this.height);
     this.drawLocalEnvironment(state.zoom,this.drawDistance);
     this.renderer.render(this.scene,this.camera);
   }

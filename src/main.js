@@ -148,7 +148,6 @@ function setGoal(value) {
 }
 
 function updateCamera(dt) {
-  if (state.earthSeek) state.earthSeek.progress=Math.min(1,state.earthSeek.progress+dt/1.10);
   if (state.cameraTurn) {
     const turn=state.cameraTurn;
     turn.progress=Math.min(1,turn.progress+dt/.96);
@@ -437,7 +436,7 @@ function updateHud() {
     caption='拖动浏览地表，继续滚动可以调整取景。';
     objectName=cityName; objectType='地表卫星影像'; field='经纬度';
     value=`${Math.abs(state.place.lat).toFixed(2)}°${state.place.lat<0?'S':'N'} ${Math.abs(state.place.lon).toFixed(2)}°${state.place.lon<0?'W':'E'}`;
-    note='地表随地球一起自转。';
+    note='城市近景自动停转，拉远后恢复演算。';
   } else {
     context=inProfile?current.en+' SYSTEM':'HELIOCENTRIC VIEW';
     title=inProfile?current.name:'太阳系';
