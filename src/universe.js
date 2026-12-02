@@ -11,6 +11,7 @@ const GALACTIC_RADIUS = 27_000 * LIGHT_YEAR;
 const DISK = 51_000 * LIGHT_YEAR;
 const GALACTIC_PERIOD = 230e6 * 365.256 * 86400;
 const SOLAR_ORBIT_RATIO = GALACTIC_RADIUS / DISK;
+const GALACTIC_CORE = .16;
 const FAR = 25000;
 const UP = new THREE.Vector3(0, 1, 0);
 const X = new THREE.Vector3(1, 0, 0);
@@ -132,6 +133,22 @@ function starPoints(count, point, colors, size) {
   }));
 }
 
+// A softened circular-speed model illustrates how the inner disk gains angle faster.
+function galacticAngularRate(radius) {
+  return Math.hypot(SOLAR_ORBIT_RATIO,GALACTIC_CORE)/Math.hypot(radius,GALACTIC_CORE);
+}
+
+function orbitingPoints(points) {
+  const position=points.geometry.getAttribute('position');
+  position.setUsage(THREE.DynamicDrawUsage);
+  const paths=Array.from({length:position.count},(_,i)=>{
+    const x=position.getX(i), z=position.getZ(i);
+    const radius=Math.hypot(x,z);
+    return {radius,phase:Math.atan2(z,x),rate:galacticAngularRate(radius)};
+  });
+  return {points,position,paths};
+}
+
 export class Universe {
   constructor(holder, labelLayer) {
     this.holder = holder;
@@ -182,6 +199,7 @@ export class Universe {
     this.travel = new SolarTravel(this.scene,this.sun,this.worlds);
     this.createLocalEnvironment();
     this.galaxyPhase = -.42;
+    this.galacticTravel = 0;
     this.resize = new ResizeObserver(()=>this.fit());
     this.resize.observe(holder);
     this.fit();
@@ -298,13 +316,22 @@ export class Universe {
       this.galaxy.add(layer);
       return { layer, opacity };
     });
-    this.galaxyStars = starPoints(2300,(next,i)=>{
+    const stars = starPoints(3200,(next,i)=>{
       const radius = .025+.85*Math.pow(next(),1.6);
       const phase = (i%4)*Math.PI/2 - 2.7*Math.log(.15+radius) + (next()-.5)*.32;
       return [radius*Math.cos(phase),(next()-.5)*(.035+.08*(1-radius)),radius*Math.sin(phase)];
     }, ['#7fa8ef','#b2c9f0','#ebcbb4','#fff1d8'],1.3);
-    this.galaxyStars.renderOrder = -4;
-    this.galaxy.add(this.galaxyStars);
+    const gas = starPoints(460,(next,i)=>{
+      const radius=.26+.69*next();
+      const phase=(i%2)*Math.PI-2.7*Math.log(.15+radius)+.29+(next()-.5)*.36;
+      return [radius*Math.cos(phase),(next()-.5)*.019,radius*Math.sin(phase)];
+    },['#b2d7f7','#a97ecd','#dbadcd'],2.3);
+    gas.material.map=this.radial;
+    this.diskParticles=[orbitingPoints(stars),orbitingPoints(gas)];
+    for(const {points} of this.diskParticles) {
+      points.renderOrder=-4;
+      this.galaxy.add(points);
+    }
     this.galacticOrbit = lineOrbit(0,0,'#e5a86b',.52,512);
     this.galacticOrbit.scale.setScalar(SOLAR_ORBIT_RATIO);
     this.galacticCenter = new THREE.Vector3();
@@ -315,16 +342,15 @@ export class Universe {
     }));
     this.galacticRadiusGuide.renderOrder=3;
     const arcPoints=[], arcColors=[];
-    const warm = new THREE.Color('#ffce85');
     for (let i=0;i<65;i++) {
       const t=i/64, angle=(t-1)*.84;
       arcPoints.push(new THREE.Vector3(Math.cos(angle)*SOLAR_ORBIT_RATIO,0,Math.sin(angle)*SOLAR_ORBIT_RATIO));
-      arcColors.push(warm.r*t,warm.g*t,warm.b*t);
+      arcColors.push(t,t,t);
     }
     const arcGeometry = new THREE.BufferGeometry().setFromPoints(arcPoints);
     arcGeometry.setAttribute('color',new THREE.Float32BufferAttribute(arcColors,3));
     this.galacticTrail = new THREE.Line(arcGeometry, new THREE.LineBasicMaterial({
-      vertexColors:true, blending:THREE.AdditiveBlending, transparent:true, toneMapped:false,
+      color:'#ffce85', vertexColors:true, blending:THREE.AdditiveBlending, transparent:true, toneMapped:false,
       depthWrite:false, depthTest:false,
     }));
     this.galacticTrail.renderOrder=4;
@@ -334,6 +360,25 @@ export class Universe {
     }));
     this.galacticMarker.renderOrder=5;
     this.galaxy.add(this.galacticOrbit,this.galacticRadiusGuide,this.galacticTrail,this.galacticMarker);
+    this.galacticTracers = [
+      {name:'内侧恒星',radius:.29,start:2.31,color:'#8edfff',offset:-17},
+      {name:'外侧气体云',radius:.76,start:-.92,color:'#d5acfa',offset:12},
+    ].map(tracer=>{
+      const {name,radius,color}=tracer;
+      const ring=lineOrbit(0,0,color,0,256);
+      ring.scale.setScalar(radius);
+      const trail=this.galacticTrail.clone();
+      trail.material=this.galacticTrail.material.clone();
+      trail.material.color.set(color);
+      trail.scale.setScalar(radius/SOLAR_ORBIT_RATIO);
+      const marker=new THREE.Sprite(this.galacticMarker.material.clone());
+      marker.material.color.set(color);
+      marker.renderOrder=5;
+      const label=this.label(name,'galactic-tracer');
+      label.style.color=color;
+      this.galaxy.add(ring,trail,marker);
+      return {...tracer,ring,trail,marker,label,rate:galacticAngularRate(radius),phase:tracer.start};
+    });
     this.galaxy.quaternion.setFromAxisAngle(X,.13);
     this.scene.add(this.galaxy);
     this.sunPin = this.label('太阳系','star solar-pin');
@@ -411,7 +456,9 @@ export class Universe {
   updateOrbits(dt, state) {
     const step = state.paused ? 0 : dt;
     const demo = state.demo;
-    this.galaxyPhase = angularStep(this.galaxyPhase,step,GALACTIC_PERIOD,205,demo);
+    const galacticStep=angularStep(0,step,GALACTIC_PERIOD,205,demo);
+    this.galacticTravel+=galacticStep;
+    this.galaxyPhase=(this.galaxyPhase+galacticStep)%TAU;
     // The heliocentric frame stays near zero, even at city altitude.
     this.galacticCenter.set(-GALACTIC_RADIUS*Math.cos(this.galaxyPhase),0,-GALACTIC_RADIUS*Math.sin(this.galaxyPhase))
       .applyQuaternion(this.galaxy.quaternion);
@@ -649,8 +696,24 @@ export class Universe {
     this.galaxy.visible=gal>.003;
     this.setPosition(this.galaxy,this.galacticCenter,d);
     this.galaxy.scale.setScalar(DISK/d);
-    this.disks.forEach(({layer,opacity})=>{layer.material.opacity = opacity*gal;});
-    this.galaxyStars.material.opacity=gal*.63*(1-smooth(19.22,20.12,z));
+    this.disks.forEach(({layer,opacity})=>{
+      layer.material.opacity=opacity*gal;
+      layer.rotation.y=-this.galacticTravel*.76;
+    });
+    const particleAlpha=gal*(1-smooth(19.22,20.12,z));
+    if (particleAlpha>.003 && this.lastDiskTravel!==this.galacticTravel) {
+      for (const {paths,position} of this.diskParticles) {
+        paths.forEach(({radius,phase,rate},i)=>{
+          const angle=phase+this.galacticTravel*rate;
+          position.setX(i,radius*Math.cos(angle));
+          position.setZ(i,radius*Math.sin(angle));
+        });
+        position.needsUpdate=true;
+      }
+      this.lastDiskTravel=this.galacticTravel;
+    }
+    this.diskParticles[0].points.material.opacity=particleAlpha*.74;
+    this.diskParticles[1].points.material.opacity=particleAlpha*.69;
     this.galacticOrbit.material.opacity=rings*.68;
     this.galacticRadiusGuide.rotation.y=-this.galaxyPhase;
     this.galacticRadiusGuide.material.opacity=rings*.43;
@@ -660,6 +723,20 @@ export class Universe {
       SOLAR_ORBIT_RATIO*Math.sin(this.galaxyPhase));
     this.galacticMarker.scale.setScalar(.046*this.camera.position.length()/this.galaxy.scale.x);
     this.galacticMarker.material.opacity=rings;
+    const tracerAlpha=rings*smooth(17.27,17.82,z);
+    for (const tracer of this.galacticTracers) {
+      const {start,rate,radius,ring,trail,marker,label,offset}=tracer;
+      tracer.phase=start+rate*this.galacticTravel;
+      ring.material.opacity=tracerAlpha*.28;
+      trail.rotation.y=-tracer.phase;
+      trail.material.opacity=tracerAlpha*.82;
+      marker.position.set(radius*Math.cos(tracer.phase),0,radius*Math.sin(tracer.phase));
+      marker.scale.setScalar(.036*this.camera.position.length()/this.galaxy.scale.x);
+      marker.material.opacity=tracerAlpha;
+      const world=marker.getWorldPosition(V);
+      const placeAbove=this.project(world).y<-.46;
+      this.labelAt(label,world,tracerAlpha,placeAbove?-18:offset);
+    }
     const distanceFade=smooth(18.29,20.63,z);
     this.scene.backgroundIntensity=mix(.58,.29,smooth(16.15,17.54,z))*(1-distanceFade*.93);
     this.sparseSky.material.opacity=.65*(1-distanceFade*.97);

@@ -21,7 +21,7 @@
 | --- | --- |
 | **太阳系**。太阳周围有八颗行星。可以边播放边数一数。 | [![太阳系总览](docs/images/01-solar-system.jpg)](docs/images/01-solar-system.jpg) |
 | **太阳系随行**。行星一边绕太阳转，一边与太阳共同前进。彩线标出它们走过的路径。 | [![太阳系随行，带彩色轨迹](docs/images/02-solar-travel.jpg)](docs/images/02-solar-travel.jpg) |
-| **银河公转**。图中的金色亮点是整个太阳系。沿金色轨道转动一圈，对应太阳系绕银心公转一周。 | [![银河系与太阳系的银心公转轨道](docs/images/03-milky-way.jpg)](docs/images/03-milky-way.jpg) |
+| **银河公转**。观察金色的太阳系、蓝色的内侧恒星和紫色的外侧气体云绕银心运动。比较三条轨道，看看谁先走完一圈。 | [![银河银盘中不同半径的三个公转轨道](docs/images/03-milky-way.jpg)](docs/images/03-milky-way.jpg) |
 | **本星系群**。银河系和邻近的仙女座星系开始同框。 | [![本星系群中的银河系和仙女座星系](docs/images/04-local-group.jpg)](docs/images/04-local-group.jpg) |
 | **宇宙远景**。金色标记指着银河系。镜头缓慢环绕，近处光点掠过远处光点。试着在右侧「天体索引」里找创生之柱、M81 和人马座 A*。 | [![宇宙远景中的星系网络与观测标注](docs/images/05-deep-universe.jpg)](docs/images/05-deep-universe.jpg) |
 
@@ -63,3 +63,4 @@ docker compose up --build -d
 - 数据参考 [NASA 地球参数](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html)、[NASA 四季资料](https://science.nasa.gov/helio-and-you-seasons-on-earth-mars-and-beyond/)、[NASA 日月食资料](https://science.nasa.gov/moon/eclipses/)、[JPL 行星参数](https://ssd.jpl.nasa.gov/planets/phys_par.html) 和 [NASA 仙女座星系资料](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/)。
 - 星系和观测发现参考 NASA 的 [M51](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-51/)、[M87 黑洞](https://science.nasa.gov/resource/first-image-of-a-black-hole/)、[斯蒂芬五重星系](https://science.nasa.gov/asset/hubble/stephans-quintet-5/)、[3C 273](https://science.nasa.gov/missions/hubble/nasas-hubble-gets-the-best-image-of-bright-quasar-3c-273/)、[子弹星系团](https://science.nasa.gov/dark-matter/)、[韦布首张深场](https://science.nasa.gov/asset/webb/webbs-first-deep-field-unveiled-nircam-image/) 和 [El Gordo 星系团](https://science.nasa.gov/missions/webb/webb-spotlights-gravitational-arcs-in-el-gordo-galaxy-cluster/)。
 - 天体索引参考 NASA 的[梅西耶星表](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/)、[哈勃图像档案](https://science.nasa.gov/mission/hubble/multimedia/hubble-images/)、[黑洞资料](https://science.nasa.gov/universe/black-holes/)、[黑洞野外指南](https://science.nasa.gov/wp-content/uploads/2023/09/black_hole_field_guide_booklet.pdf)和[创生之柱观测](https://science.nasa.gov/asset/hubble/eagle-nebula-pillars-of-creation/)。
+- 银盘运动参考 [NASA 太阳系资料](https://science.nasa.gov/learn/basics-of-space-flight/chapter1-1/)和 [JPL 对旋臂中恒星与气体运动的观测](https://www.jpl.nasa.gov/images/pia24576-a-break-in-the-milky-ways-sagittarius-arm/)。银盘粒子采用示意性圆轨道，旋臂图案采用单独的演示速度。

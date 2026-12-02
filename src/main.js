@@ -438,9 +438,9 @@ function updateHud() {
     value='约 10 万光年'; note='光点示意远方星系。标注取自真实观测，方位为示意。';
   } else if (inGalaxy) {
     context='GALACTOCENTRIC VIEW'; title='银河系';
-    caption='太阳系沿金色轨道绕银河系中心公转。';
+    caption='恒星、气体和太阳系都绕银心运行。越靠内侧，绕一圈通常越快。';
     objectName='银河系'; objectType='棒旋星系'; field='太阳公转周期';
-    value='约 2.3 亿年'; note='蓝色连线指向银心。继续拉远，银河系也会缩成一个光点。';
+    value='约 2.3 亿年'; note='金色是太阳系，蓝色是内侧恒星，紫色是外侧气体云。旋臂和轨道为示意。';
   } else if (z>9.28 && travelStrength(z)>.40) {
     context='SOLAR SYSTEM IN MOTION'; title='太阳系随行';
     caption='太阳向前运行，八颗行星同时绕太阳公转。';
@@ -533,6 +533,9 @@ async function init() {
     bodyHits:universe.visibleBodies.map(body=>[...body]),
     orbit:universe.worlds.map(b=>b.phase), spin:universe.worlds.map(b=>b.spin),
     moon:universe.worlds[2].moons[0].phase, galaxy:universe.galaxyPhase,
+    galacticRotation:{disk:universe.disks[0].layer.rotation.y,tracers:universe.galacticTracers.map(t=>t.phase),
+      stars:Array.from(universe.diskParticles[0].position.array.slice(0,3)),
+      gas:Array.from(universe.diskParticles[1].position.array.slice(0,3))},
     earthGuide:state.earthGuide, earthSeek:Boolean(state.earthSeek),
     earthApsides:[1-EARTH_RECORD.ecc,1+EARTH_RECORD.ecc],
     earthDeclination:universe.earthScene.declination,
