@@ -690,7 +690,7 @@ export class Universe {
     this.earthScene.updateLighting(state);
     this.earthScene.drawGuides(state,this.drawDistance);
     this.drawGalaxy(state,this.drawDistance);
-    this.extragalactic.draw(state.zoom,this.drawDistance);
+    this.extragalactic.draw(state.zoom,this.drawDistance,now);
     this.travel.draw(orbitTime,state,this.drawDistance,this.focus,this.width,this.height);
     this.drawLocalEnvironment(state.zoom,this.drawDistance);
     this.renderer.render(this.scene,this.camera);

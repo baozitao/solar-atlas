@@ -22,6 +22,7 @@ let lastPinch = null, wasPinched = false, previous = performance.now() / 1000;
 let lastHud = -Infinity, now = previous, booted = false, universe;
 let cities = [];
 let dragDistance = 0, rangePointer = false;
+let lastViewInput = -Infinity;
 let focusStart = now;
 let lastSummary = '';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -200,6 +201,7 @@ function updateCamera(dt) {
 }
 
 function rotate(dx,dy) {
+  lastViewInput=now;
   state.flight=null;
   state.cameraTurn=null;
   const ground = state.selected==='earth' ? (universe?.groundBlend || 0) : 0;
@@ -269,6 +271,7 @@ holder.addEventListener('pointermove',event=>{
 function pointerEnd(event) {
   if (!pointers.has(event.pointerId)) return;
   pointers.delete(event.pointerId);
+  lastViewInput=now;
   if (!pointers.size) {
     holder.classList.remove('is-dragging');
     if (dragDistance<5 && !wasPinched && event.type==='pointerup') {
@@ -403,9 +406,9 @@ function updateHud() {
   } else if (deep) {
     const far=z>=22.17;
     context=far?'DEEP UNIVERSE':'GALAXY NETWORK'; title=far?'宇宙远景':'星系网络';
-    caption=far?'漫天光点中，银河系也只是小小的一点。':'许多星系成群聚集，构成更大尺度的网络。';
+    caption=far?'缓慢环绕时，近处星系掠过远处光点。拖动可探索其他方向。':'许多星系成群聚集，构成更大尺度的网络。';
     objectName='银河系'; objectType='金色定位点'; field='银河系直径';
-    value='约 10 万光年'; note='周围的光点示意远方星系，展示距离约 119 亿光年。';
+    value='约 10 万光年'; note='光点示意远方星系。标注取自真实观测，方位为示意。';
   } else if (inGalaxy) {
     context='GALACTOCENTRIC VIEW'; title='银河系';
     caption='太阳系沿金色轨道绕银河系中心公转。';
@@ -522,6 +525,11 @@ function frame(ms) {
   const dt=clamp(now-previous,0,.25);
   previous=now;
   updateCamera(dt);
+  if (state.zoom>21.7 && !state.paused && !pointers.size && !rangePointer && !$('about').open) {
+    const depth=smooth(21.7,22.7,state.zoom);
+    const idle=smooth(1.6,2.8,now-lastViewInput);
+    state.yaw=(state.yaw+dt*.029*depth*idle)%TAU;
+  }
   try {
     universe.draw(dt,now,state);
   } catch(error) {

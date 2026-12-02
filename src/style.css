@@ -37,6 +37,11 @@ button:hover { border-color:rgba(162,216,255,.58); color:#fff; }
 .celestial-label.star::before { content:""; display:inline-block; width:4px; height:4px; margin:0 5px 2px 0; background:#9cbef6; box-shadow:0 0 9px #7ab9ff; border-radius:50%; }
 .celestial-label.solar-pin { color:#ffd49c; }
 .celestial-label.solar-pin::before { width:6px; height:6px; background:#ffc076; box-shadow:0 0 13px #ff9b48; }
+.celestial-label.cosmic-landmark {
+  color:var(--landmark-color); text-align:center; font-size:11px; letter-spacing:.04em;
+  padding:3px 7px 4px; border-radius:5px; background:#060d1ad4;
+}
+.cosmic-landmark small { display:block; color:#c2d0e3; font-size:9px; letter-spacing:0; margin-top:2px; }
 .topbar {
   position:absolute; top:0; left:0; right:0; min-height:72px; display:flex; justify-content:space-between; align-items:center;
   gap:16px; padding:16px clamp(18px,3.2vw,54px); border-bottom:1px solid var(--stroke);

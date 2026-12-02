@@ -23,7 +23,7 @@
 | **太阳系随行**。行星一边绕太阳转，一边与太阳共同前进。彩线标出它们走过的路径。 | [![太阳系随行，带彩色轨迹](docs/images/02-solar-travel.jpg)](docs/images/02-solar-travel.jpg) |
 | **银河公转**。图中的金色亮点是整个太阳系。沿金色轨道转动一圈，对应太阳系绕银心公转一周。 | [![银河系与太阳系的银心公转轨道](docs/images/03-milky-way.jpg)](docs/images/03-milky-way.jpg) |
 | **本星系群**。银河系和邻近的仙女座星系开始同框。 | [![本星系群中的银河系和仙女座星系](docs/images/04-local-group.jpg)](docs/images/04-local-group.jpg) |
-| **宇宙远景**。金色标记指着银河系。画面里的大量光点用来表示远方星系。 | [![宇宙远景中银河系缩成一个带标记的光点](docs/images/05-deep-universe.jpg)](docs/images/05-deep-universe.jpg) |
+| **宇宙远景**。金色标记指着银河系。镜头缓慢环绕，可以比较前后星系的移动，并找一找子弹星系团、3C 273 类星体和韦布首张深场。 | [![宇宙远景中的星系网络与观测标注](docs/images/05-deep-universe.jpg)](docs/images/05-deep-universe.jpg) |
 
 点击任意图片可打开原图。希望把图片一次保存下来的老师，可以使用页面开头的教学截图 ZIP。
 
@@ -42,7 +42,7 @@ docker compose up --build -d
 - 空格暂停或播放，方向键旋转，加减键缩放，Home 返回总览。
 - 默认快速演示。需要观察真实的周期比例时，点击右上角切换到「1× 真实周期」。
 
-太阳系的天体尺寸、间距和初始位置经过可视化调整。地球轨道保留实际偏心率。日月食为示意演示。远景使用程序生成的星系分布，最远取景尺度约 119 亿光年；仙女座星系的约 250 万光年距离采用观测资料，方向为示意。
+太阳系的天体尺寸、间距和初始位置经过可视化调整。地球轨道保留实际偏心率。日月食为示意演示。最远取景尺度约 119 亿光年。远景的星系光点为程序生成，标注天体的名称、距离量级和观测发现参考 NASA 资料，三维方位为教学示意。远天体按光行距离取近似值。
 
 开发检查可运行 `node --test`。浏览器端使用 Three.js，Docker 构建产物由 Nginx 提供。
 
@@ -61,3 +61,4 @@ docker compose up --build -d
 - 行星、太阳、月球、土星环和近景星空纹理由 [Solar System Scope / INOVE](https://extension.solarsystemscope.com/textures/) 提供，采用 CC BY 4.0。本项目重新编码并将纹理用于 3D 渲染。
 - 城市影像采用 [EOxCloudless 2016](https://cloudless.eox.at/license-non-commercial) 的 CC BY 4.0 马赛克，图片已裁切、投影及重新编码用于网页场景。署名：EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)。
 - 数据参考 [NASA 地球参数](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html)、[NASA 四季资料](https://science.nasa.gov/helio-and-you-seasons-on-earth-mars-and-beyond/)、[NASA 日月食资料](https://science.nasa.gov/moon/eclipses/)、[JPL 行星参数](https://ssd.jpl.nasa.gov/planets/phys_par.html) 和 [NASA 仙女座星系资料](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/)。
+- 星系和观测发现参考 NASA 的 [M51](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-51/)、[M87 黑洞](https://science.nasa.gov/resource/first-image-of-a-black-hole/)、[斯蒂芬五重星系](https://science.nasa.gov/asset/hubble/stephans-quintet-5/)、[3C 273](https://science.nasa.gov/missions/hubble/nasas-hubble-gets-the-best-image-of-bright-quasar-3c-273/)、[子弹星系团](https://science.nasa.gov/dark-matter/)、[韦布首张深场](https://science.nasa.gov/asset/webb/webbs-first-deep-field-unveiled-nircam-image/) 和 [El Gordo 星系团](https://science.nasa.gov/missions/webb/webb-spotlights-gravitational-arcs-in-el-gordo-galaxy-cluster/)。
