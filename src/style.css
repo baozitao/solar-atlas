@@ -42,6 +42,18 @@ button:hover { border-color:rgba(162,216,255,.58); color:#fff; }
   padding:3px 7px 4px; border-radius:5px; background:#060d1ad4;
 }
 .cosmic-landmark small { display:block; color:#c2d0e3; font-size:9px; letter-spacing:0; margin-top:2px; }
+.celestial-label.cosmic-index {
+  color:var(--landmark-color); font-size:10px; letter-spacing:0; line-height:15px;
+  padding:0 4px; border-radius:3px; background:#050a13d9;
+}
+.cosmic-index i { display:inline-block; width:4px; height:4px; margin:0 4px 2px 0; background:currentColor; border-radius:50%; }
+.celestial-label.cosmic-index.is-selected { background:#173045; outline:1px solid currentColor; }
+#cosmic-index { margin-top:8px; color:#d1ebff; font-size:11px; }
+#cosmic-index summary { cursor:pointer; padding:4px 0; }
+#cosmic-query { width:100%; color:var(--ink); background:#0d1829; border:1px solid var(--stroke); border-radius:4px; padding:5px; }
+#cosmic-results { display:grid; overflow:auto; max-height:min(19vh,155px); gap:3px; margin:5px 0; }
+#cosmic-results button { text-align:left; font-size:10px; background:#0b1727; border:1px solid var(--stroke); border-radius:3px; padding:4px; }
+#cosmic-detail { color:#c9d8eb; line-height:1.45; margin-top:6px; }
 .topbar {
   position:absolute; top:0; left:0; right:0; min-height:72px; display:flex; justify-content:space-between; align-items:center;
   gap:16px; padding:16px clamp(18px,3.2vw,54px); border-bottom:1px solid var(--stroke);

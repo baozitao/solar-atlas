@@ -2,11 +2,13 @@ import './style.css';
 import { TRAVEL_ZOOM, travelStrength } from './travel.js';
 import { EARTH_RECORD, WINTER_SOLSTICE, SUMMER_SOLSTICE, earthSeason } from './earth-scene.js';
 import { Universe } from './universe.js';
+import { cosmicCatalog } from './cosmic-catalog.js';
 import { clamp, mix, smooth, distanceText, EARTH_STILL_ZOOM, MIN_ZOOM, MAX_ZOOM, GALAXY_ZOOM, OVERVIEW, PLANETS, SUN, TAU, orbitXYZ, rad, settleZoom } from './model.js';
 
 const $ = id => document.getElementById(id);
 const holder = $('universe'), labels = $('labels'), range = $('distance');
 const buttons = $('worlds'), citySelect = $('city');
+const cosmicIndex = $('cosmic-index'), cosmicQuery = $('cosmic-query'), cosmicResults = $('cosmic-results');
 const bodies = [SUN,...PLANETS];
 const bodyById = new Map(bodies.map(b=>[b.id,b]));
 const fmtNumber = new Intl.NumberFormat('zh-CN',{maximumFractionDigits:0});
@@ -342,6 +344,30 @@ $('galaxy-open').addEventListener('click',()=>{
 $('cosmic-open').addEventListener('click',()=>{
   startFlight(MAX_ZOOM);
 });
+function filterCosmicCatalog() {
+  const normalize=text=>text.toLowerCase().replace(/\s+/g,'');
+  const query=normalize(cosmicQuery.value);
+  const matches=cosmicCatalog.flatMap(([name,code,type,detail,aliases=''],i)=>{
+    if (!normalize([name,code,type,aliases].join(' ')).includes(query)) return [];
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=code===name?name:`${name} · ${code}`;
+    button.addEventListener('click',()=>{
+      const view=universe.extragalactic;
+      view.index[view.selectedIndex]?.label.classList.remove('is-selected');
+      view.selectedIndex=i;
+      view.index[i].label.classList.add('is-selected');
+      const info=$('cosmic-detail');
+      info.textContent=`${name}｜${type}。${detail}`;
+      info.hidden=false;
+      lastViewInput=now;
+    });
+    return [button];
+  });
+  cosmicResults.replaceChildren(...(matches.length?matches:[document.createTextNode('没有找到匹配的天体。')]));
+}
+cosmicQuery.addEventListener('input',filterCosmicCatalog);
+filterCosmicCatalog();
 $('earth-open').addEventListener('click',()=>setEarthGuide('globe'));
 document.querySelectorAll('[data-earth-guide]').forEach(button=>{
   button.addEventListener('click',()=>setEarthGuide(button.dataset.earthGuide));
@@ -360,6 +386,7 @@ function updateHud() {
   const nearbyGalaxies=z>=18.78&&z<20.66;
   const deep=z>=20.66;
   $('cosmic-open').hidden=!inGalaxy || z>=MAX_ZOOM-.12;
+  cosmicIndex.hidden=z<21.92;
   const inNeighborhood=z>11.95 && !inGalaxy;
   const inHeliosphere=z>9.68 && !inGalaxy && !inNeighborhood;
   const inProfile=state.selected!=='sun' && z<7.25;
@@ -406,7 +433,7 @@ function updateHud() {
   } else if (deep) {
     const far=z>=22.17;
     context=far?'DEEP UNIVERSE':'GALAXY NETWORK'; title=far?'宇宙远景':'星系网络';
-    caption=far?'缓慢环绕时，近处星系掠过远处光点。拖动可探索其他方向。':'许多星系成群聚集，构成更大尺度的网络。';
+    caption=far?'拖动探索密集星海。彩色名称是天体索引，位置为示意。':'许多星系成群聚集，构成更大尺度的网络。';
     objectName='银河系'; objectType='金色定位点'; field='银河系直径';
     value='约 10 万光年'; note='光点示意远方星系。标注取自真实观测，方位为示意。';
   } else if (inGalaxy) {
@@ -525,7 +552,8 @@ function frame(ms) {
   const dt=clamp(now-previous,0,.25);
   previous=now;
   updateCamera(dt);
-  if (state.zoom>21.7 && !state.paused && !pointers.size && !rangePointer && !$('about').open) {
+  if (state.zoom>21.7 && !state.paused && !pointers.size && !rangePointer && !$('about').open &&
+      !(cosmicIndex.open && cosmicIndex.contains(document.activeElement))) {
     const depth=smooth(21.7,22.7,state.zoom);
     const idle=smooth(1.6,2.8,now-lastViewInput);
     state.yaw=(state.yaw+dt*.029*depth*idle)%TAU;

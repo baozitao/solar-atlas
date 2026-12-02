@@ -41,6 +41,12 @@
       <div class="object-line"><span id="object-field">天体直径</span><strong id="object-value">1,391,400 km</strong></div>
       <p id="object-detail">太阳系的中心恒星，与整个太阳系一起绕银心运行。</p>
       <button type="button" id="cosmic-open" hidden>继续拉远到宇宙</button>
+      <details id="cosmic-index" hidden>
+        <summary>天体索引</summary>
+        <input id="cosmic-query" type="search" aria-label="搜索天体名称或编号" placeholder="搜索名称或编号">
+        <div id="cosmic-results"></div>
+        <div id="cosmic-detail" aria-live="polite" hidden></div>
+      </details>
       <section id="earth-inline" aria-label="主场景地球现象" hidden>
         <div id="earth-hemispheres"></div>
         <div id="earth-declination"></div>

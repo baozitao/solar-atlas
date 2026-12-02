@@ -1,12 +1,14 @@
 import * as THREE from 'three';
-import { LIGHT_YEAR, TAU, smooth } from './model.js';
+import { LIGHT_YEAR, MAX_ZOOM, TAU, smooth } from './model.js';
+import { cosmicCatalog, cosmicTypes } from './cosmic-catalog.js';
 
 const layers = [
-  { range:[.72e6,18e6], fade:[18.42,19.43,20.15,21.23], count:320 },
-  { range:[13e6,230e6], fade:[19.75,20.79,21.65,22.54], count:4600 },
-  { range:[160e6,2.8e9], fade:[20.85,21.84,22.10,23.40], count:22600 },
-  { range:[1.9e9,13e9], fade:[21.68,22.78,24,25], count:85000 },
+  { range:[.72e6,18e6], fade:[18.42,19.43,20.15,21.23], count:3200, exposure:.48 },
+  { range:[13e6,230e6], fade:[19.60,20.69,21.65,22.54], count:23800, exposure:.35 },
+  { range:[160e6,2.8e9], fade:[20.67,21.68,22.00,23.40], count:63000, exposure:.22 },
+  { range:[1.9e9,13e9], fade:[21.45,22.64,24,25], count:222000, exposure:.45 },
 ];
+const featuredIndexPositions=[[-.40,.16],[.25,.29],[-.30,-.19],[.29,.07]];
 
 // Distances are approximate, with light-travel distances for remote objects.
 // Directions are composed for this teaching view rather than taken from a sky catalog.
@@ -26,7 +28,7 @@ const vertex = `
   varying vec3 hue;
   varying float light, shape;
   varying vec2 axis;
-  uniform float lensPixels, density;
+  uniform float lensPixels, density, wide, backdrop;
   #include <common>
   #include <logdepthbuf_pars_vertex>
   void main() {
@@ -35,8 +37,8 @@ const vertex = `
     gl_Position=projectionMatrix*view;
     #include <logdepthbuf_vertex>
     float angular=lensPixels*extent*length(modelMatrix[0].xyz)/max(depth,0.025);
-    float sampling=1.15+brilliance*4.45;
-    float detail=smoothstep(.72,.98,brilliance);
+    float sampling=1.15+brilliance*mix(4.45,3.2,wide)+backdrop*.85;
+    float detail=smoothstep(.72+wide*.13,.98,brilliance);
     gl_PointSize=clamp(max(sampling+detail*4.5,angular),1.12,14.0);
     hue=color;
     light=brilliance*density;
@@ -88,14 +90,14 @@ function makeField(config,index) {
   const strand=new THREE.Vector3();
   for(let i=0;i<config.count;i++) {
     const p=distributed(next,inner/outer,wide);
-    if (i%(wide?3:4)!==0 && index>0) {
+    if (i%5 < (wide?2:3) && index>0 && !config.background) {
       const a=knots[i%knots.length], b=knots[(i*11+7)%knots.length];
       p.multiplyScalar((.016+next()*.23)**1.18).add(strand.copy(a).lerp(b,next()));
     }
     p.toArray(points,i*3);
     const tint=palette[Math.floor(next()*palette.length)];
     tint.toArray(colors,i*3);
-    intensity[i]=.12+.88*next()**4.1;
+    intensity[i]=config.background ? .54+.46*next()**3 : .12+.88*next()**4.1;
     extent[i]=(23_000+next()**2*109_000)/outer;
   }
   const geometry=new THREE.BufferGeometry();
@@ -103,7 +105,7 @@ function makeField(config,index) {
     ['position',points,3],['color',colors,3],['brilliance',intensity,1],['extent',extent,1],
   ]) geometry.setAttribute(key,new THREE.BufferAttribute(value,itemSize));
   const material=new THREE.ShaderMaterial({
-    uniforms:{lensPixels:{value:600},density:{value:0}},
+    uniforms:{lensPixels:{value:600},density:{value:0},wide:{value:wide?1:0},backdrop:{value:config.background?1:0}},
     vertexShader:vertex,fragmentShader:fragment,
     vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,
   });
@@ -128,6 +130,9 @@ export class ExtragalacticSpace {
     this.universe=universe;
     this.fields=layers.map(makeField);
     for(const {cloud} of this.fields) universe.scene.add(cloud);
+    this.backdrop=makeField({range:[8e9,13e9],count:125000,background:true},4);
+    this.backdrop.cloud.scale.setScalar(28);
+    universe.scene.add(this.backdrop.cloud);
     this.milkyWay=marker(universe,'#ffd691');
     this.milkyWayLabel=universe.label('银河系 · 我们在这里','star solar-pin');
     this.andromeda=marker(universe,'#c8d8ff',universe.texture('galaxy'));
@@ -144,6 +149,17 @@ export class ExtragalacticSpace {
       return {...entry,label,light:marker(universe,entry.color),
         position:new THREE.Vector3(...entry.direction).normalize().multiplyScalar(entry.ly*LIGHT_YEAR)};
     });
+    this.index=cosmicCatalog.map(([name,,type],i)=>{
+      const label=universe.label(name,'cosmic-index');
+      const dot=document.createElement('i');
+      label.prepend(dot);
+      label.style.setProperty('--landmark-color',cosmicTypes[type]);
+      const [x,y]=featuredIndexPositions[i] ?? [(((i*5)%9)-4)*.139,(2-Math.floor(i/9))*.135];
+      const depth=[-.14,.12,.03,-.23,.17][i%5];
+      const position=new THREE.Vector3(x,y*.575+depth*.818,-y*.818+depth*.575).multiplyScalar(10**MAX_ZOOM);
+      return {label,name,position};
+    });
+    this.selectedIndex=-1;
     this.hudElements=document.querySelectorAll('.topbar,.view-title,.object-card,.console');
     this.hudBounds=[];
     this.nextLayout=0;
@@ -164,6 +180,7 @@ export class ExtragalacticSpace {
       occupied.push({left:x-66,right:x+66,top:y-8,bottom:y+27});
     }
     let marked=0;
+    const labeledNames=new Set();
     for (const entry of this.landmarks) {
       const {label,light,position,zoom}=entry;
       const [enter,full,hold=24,exit=25]=zoom;
@@ -189,8 +206,28 @@ export class ExtragalacticSpace {
         left<box.right && right>box.left && top<box.bottom && bottom>box.top);
       if (!label.hidden) {
         occupied.push({left,right,top,bottom});
+        labeledNames.add(entry.name);
         marked++;
       }
+    }
+    const indexAlpha=smooth(21.92,22.63,z);
+    const selected=this.selectedIndex;
+    for (let slot=-1;slot<this.index.length;slot++) {
+      if (slot===selected && slot>=0) continue;
+      const i=slot<0?selected:slot;
+      if (i<0) continue;
+      const entry=this.index[i];
+      const {label,position}=entry;
+      if (indexAlpha<.025 || (i!==selected && labeledNames.has(entry.name))) { label.hidden=true; continue; }
+      this.target.copy(position).multiplyScalar(1/d);
+      const anchor=u.labelAt(label,this.target,indexAlpha*(i===selected?1:.85),0,true);
+      if (!anchor) continue;
+      entry.width ??= label.offsetWidth;
+      const [x,y]=anchor;
+      const left=x-entry.width*.5-4, right=x+entry.width*.5+4, top=y-3, bottom=y+19;
+      label.hidden=left<7 || right>u.width-7 || bottom>u.height-7 || occupied.some(box=>
+        left<box.right && right>box.left && top<box.bottom && bottom>box.top);
+      if (!label.hidden) { occupied.push({left,right,top,bottom}); marked++; }
     }
     return marked;
   }
@@ -199,7 +236,12 @@ export class ExtragalacticSpace {
     const u=this.universe;
     const height=u.height*u.renderer.getPixelRatio();
     const focal=height/(2*Math.tan(THREE.MathUtils.degToRad(u.camera.fov*.5)));
-    const deepBrightness=.67*(.65+.35*smooth(.52,1.2,u.camera.aspect));
+    const deepBrightness=.70+.30*smooth(.52,1.2,u.camera.aspect);
+    const backgroundExposure=.29+.51*smooth(8.65,16,z)-.27*smooth(21.85,22.9,z);
+    const backgroundAlpha=smooth(3.35,4.43,z)*backgroundExposure*deepBrightness;
+    this.backdrop.cloud.visible=backgroundAlpha>.004;
+    this.backdrop.material.uniforms.lensPixels.value=focal;
+    this.backdrop.material.uniforms.density.value=backgroundAlpha;
     let active=0, points=0;
     for(const {cloud,material,config} of this.fields) {
       const [enter,full,hold,exit]=config.fade;
@@ -211,7 +253,7 @@ export class ExtragalacticSpace {
       cloud.scale.setScalar(config.range[1]*LIGHT_YEAR/d);
       u.setPosition(cloud,u.galacticCenter,d);
       material.uniforms.lensPixels.value=focal;
-      material.uniforms.density.value=amount*(config.range[1]>1e9?deepBrightness:.96);
+      material.uniforms.density.value=amount*config.exposure*deepBrightness;
     }
 
     u.setPosition(this.milkyWay,u.galacticCenter,d);
@@ -236,8 +278,8 @@ export class ExtragalacticSpace {
     this.andromedaPoint.visible=appear*(1-fade)*neighbor>.004;
     this.andromedaPoint.material.opacity=appear*(1-fade)*neighbor;
     this.andromedaPoint.scale.setScalar(.012*this.andromeda.position.distanceTo(u.camera.position));
-    u.labelAt(this.andromedaLabel,this.andromeda.position,appear*neighbor,13);
+    u.labelAt(this.andromedaLabel,this.andromeda.position,appear*neighbor,z>20.3?-17:13);
     const marked=this.drawLandmarks(z,d,point,now);
-    this.frame={point,layers:active,points,marked,diameter:102_000*LIGHT_YEAR/d};
+    this.frame={point,layers:active,points,backdrop:this.backdrop.cloud.visible?this.backdrop.config.count:0,marked,diameter:102_000*LIGHT_YEAR/d};
   }
 }
