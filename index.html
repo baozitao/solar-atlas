@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <meta name="theme-color" content="#040812">
+  <meta name="description" content="实时三维太阳系，从银河连续飞近地球城市。">
+  <title>太阳系</title>
+</head>
+<body>
+  <main class="atlas">
+    <div id="universe" class="universe" tabindex="0" role="region" aria-label="三维星空，拖动旋转，滚动或用加减键缩放"></div>
+    <div id="labels" class="labels" aria-hidden="true"></div>
+    <header class="topbar">
+      <div class="brand">
+        <i class="brand-orbit" aria-hidden="true"><b></b></i>
+        <div><span class="brand-name">太阳系</span><span class="brand-en">SOLAR ATLAS</span></div>
+      </div>
+      <div class="flight-controls" aria-label="时间控制">
+        <button id="travel-open" type="button" title="跟随太阳系运动">随行</button>
+        <button id="galaxy-open" type="button" title="观察太阳系绕银河系中心公转">银河公转</button>
+        <button id="earth-open" type="button" aria-pressed="false" title="昼夜、四季、日食和月食">地球现象</button>
+        <span id="live" class="live"><i></i><span>实时演算</span></span>
+        <button id="pause" type="button" title="播放或暂停（空格）"><span class="pause-icon" aria-hidden="true"></span><span>暂停</span></button>
+        <button id="speed" type="button" title="切换演示加速与真实周期" aria-pressed="false">快速演示</button>
+      </div>
+    </header>
+
+    <section class="view-title" aria-labelledby="view-name">
+      <span id="view-context" class="micro">HELIOCENTRIC VIEW</span>
+      <h1 id="view-name">太阳系</h1>
+      <p id="view-caption">以太阳为中心，观察行星公转。</p>
+    </section>
+
+    <aside class="object-card" aria-label="当前观测对象">
+      <div class="object-kicker"><span class="circled-dot"></span>当前观测</div>
+      <div class="object-head">
+        <h2 id="object-name">太阳</h2><span id="object-type">G2V 主序星</span>
+      </div>
+      <div class="object-line"><span id="object-field">天体直径</span><strong id="object-value">1,391,400 km</strong></div>
+      <p id="object-detail">太阳系的中心恒星，与整个太阳系一起绕银心运行。</p>
+      <button type="button" id="cosmic-open" hidden>继续拉远到宇宙</button>
+      <section id="earth-inline" aria-label="主场景地球现象" hidden>
+        <div id="earth-hemispheres"></div>
+        <div id="earth-declination"></div>
+        <div id="earth-eclipse-status"></div>
+        <div id="earth-guide-buttons">
+          <button type="button" data-earth-guide="globe">昼夜与地轴</button>
+          <button type="button" data-earth-guide="orbit">公转轨道</button>
+          <button type="button" data-earth-guide="winter">北半球冬至</button>
+          <button type="button" data-earth-guide="summer">北半球夏至</button>
+          <button type="button" data-earth-guide="solar">日食</button>
+          <button type="button" data-earth-guide="lunar">月食</button>
+        </div>
+      </section>
+      <div id="city-controls" hidden>
+        <label for="city">地表目的地</label>
+        <select id="city" aria-label="选择城市"></select>
+      </div>
+    </aside>
+
+    <div class="error" id="error" hidden role="alert"></div>
+
+    <footer class="console" aria-label="观测导航">
+      <nav id="worlds" class="world-buttons" aria-label="选择天体"></nav>
+      <div class="scale-card">
+        <div class="scale-left">
+          <label for="distance">观测尺度</label>
+          <div id="gesture">拖动旋转 <span>·</span> 滚动或双指缩放</div>
+        </div>
+        <div class="track">
+          <input id="distance" type="range" min="0.3979400086720376" max="23.05" step="any" value="9.18" aria-label="连续观测距离">
+          <div class="track-captions"><span>城市近空</span><span>宇宙远景</span></div>
+        </div>
+        <div class="distance-readout"><strong id="distance-number">10.12</strong><span id="distance-unit">AU</span></div>
+      </div>
+      <div class="credits"><span id="geo-credits" hidden>地表影像 <a href="https://cloudless.eox.at/" rel="noopener noreferrer" target="_blank">EOxCloudless by EOX IT Services GmbH · Contains modified Copernicus Sentinel data 2016 &amp; 2017</a></span><a href="/video/solar-system.mp4" target="_blank" rel="noopener">演示视频</a><button id="about-open" type="button">数据与操作</button></div>
+    </footer>
+
+    <dialog id="about">
+      <form method="dialog">
+        <button class="close" aria-label="关闭" value="close">×</button>
+        <h2>观测指南</h2>
+        <p>拖动旋转，滚轮或捏合无级缩放。点击星球可跟随观察，地球近处可以拖动浏览地表。键盘可用方向键、加减键及空格。</p>
+        <p>随行视角用彩线显示太阳与行星走过的路径。银河公转视角以银心为中心，显示太阳系的位置和完整的公转轨道。地轴、昼夜和日月食都直接画在主场景中。地球轨道使用实际偏心率。日月食采用示意尺度。</p>
+        <p>演示模式分别加速各类运动。1× 按天体周期推进，初始相位与画面中的距离、尺寸经过可视化调整。银河和远方星系的分布采用示意模型，卫星展示代表性天体。</p>
+        <p>行星与背景纹理来自 <a href="https://extension.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Solar System Scope / INOVE</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>）。地表影像由 <a href="https://cloudless.eox.at/" target="_blank" rel="noopener noreferrer">EOX IT Services GmbH</a> 提供，使用 2016 版马赛克，包含修改后的 2016 和 2017 年 Copernicus Sentinel 数据（CC BY 4.0）。天体周期参考 <a href="https://ssd.jpl.nasa.gov/planets/phys_par.html" target="_blank" rel="noopener noreferrer">NASA/JPL</a>。</p>
+      </form>
+    </dialog>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

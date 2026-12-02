@@ -1,0 +1,142 @@
+[
+  {
+    "id": "shanghai",
+    "name": "上海",
+    "lon": 121.49,
+    "lat": 31.237,
+    "layers": [
+      {
+        "bounds": [
+          117.49,
+          27.936999999999998,
+          125.49,
+          34.537
+        ],
+        "url": "/media/cities/shanghai-region.webp"
+      },
+      {
+        "bounds": [
+          121.17,
+          30.967,
+          121.80999999999999,
+          31.506999999999998
+        ],
+        "url": "/media/cities/shanghai-city.webp"
+      },
+      {
+        "bounds": [
+          121.40899999999999,
+          31.18,
+          121.571,
+          31.293999999999997
+        ],
+        "url": "/media/cities/shanghai-center.webp"
+      }
+    ]
+  },
+  {
+    "id": "beijing",
+    "name": "北京",
+    "lon": 116.397,
+    "lat": 39.915,
+    "layers": [
+      {
+        "bounds": [
+          112.397,
+          36.615,
+          120.397,
+          43.214999999999996
+        ],
+        "url": "/media/cities/beijing-region.webp"
+      },
+      {
+        "bounds": [
+          116.07700000000001,
+          39.644999999999996,
+          116.717,
+          40.185
+        ],
+        "url": "/media/cities/beijing-city.webp"
+      },
+      {
+        "bounds": [
+          116.316,
+          39.858,
+          116.47800000000001,
+          39.972
+        ],
+        "url": "/media/cities/beijing-center.webp"
+      }
+    ]
+  },
+  {
+    "id": "tokyo",
+    "name": "东京",
+    "lon": 139.767,
+    "lat": 35.685,
+    "layers": [
+      {
+        "bounds": [
+          135.767,
+          32.385000000000005,
+          143.767,
+          38.985
+        ],
+        "url": "/media/cities/tokyo-region.webp"
+      },
+      {
+        "bounds": [
+          139.447,
+          35.415,
+          140.087,
+          35.955000000000005
+        ],
+        "url": "/media/cities/tokyo-city.webp"
+      },
+      {
+        "bounds": [
+          139.686,
+          35.628,
+          139.84799999999998,
+          35.742000000000004
+        ],
+        "url": "/media/cities/tokyo-center.webp"
+      }
+    ]
+  },
+  {
+    "id": "new-york",
+    "name": "纽约",
+    "lon": -74.011,
+    "lat": 40.714,
+    "layers": [
+      {
+        "bounds": [
+          -78.011,
+          37.414,
+          -70.011,
+          44.013999999999996
+        ],
+        "url": "/media/cities/new-york-region.webp"
+      },
+      {
+        "bounds": [
+          -74.33099999999999,
+          40.443999999999996,
+          -73.691,
+          40.984
+        ],
+        "url": "/media/cities/new-york-city.webp"
+      },
+      {
+        "bounds": [
+          -74.092,
+          40.657,
+          -73.92999999999999,
+          40.771
+        ],
+        "url": "/media/cities/new-york-center.webp"
+      }
+    ]
+  }
+]

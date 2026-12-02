@@ -1,0 +1,63 @@
+# 太阳系 · Solar Atlas
+
+这是一个给小朋友探索太空的交互图谱。你可以从城市上空出发，经过地球、太阳系和银河系，一直拉远到星系布满画面的宇宙远景。整个过程都可以暂停、拖动和连续缩放。
+
+[下载全部教学截图](https://github.com/baozitao/solar-atlas/releases/latest/download/solar-atlas-classroom-images.zip) · [下载完整项目 ZIP](https://github.com/baozitao/solar-atlas/archive/refs/heads/main.zip) · [下载演示视频](https://raw.githubusercontent.com/baozitao/solar-atlas/main/public/video/solar-system.mp4)
+
+## 从地球出发
+
+| 观察什么 | 教学画面 |
+| --- | --- |
+| **昼夜、地轴和月球**。找一找地球的亮面朝向哪里，再看倾斜的地轴和旁边的月球。 | [![地球近景，展示昼夜线、地轴和月球](docs/images/07-earth-winter.jpg)](docs/images/07-earth-winter.jpg) |
+| **地球公转**。太阳位于椭圆的一个焦点。远日点约 1.0167 AU，近日点约 0.9833 AU，相差约 3.4%。 | [![地球的椭圆公转轨道与远近日点](docs/images/06-earth-orbit.jpg)](docs/images/06-earth-orbit.jpg) |
+| **北半球夏至**。与上面的冬至图比较，地轴保持朝向，两个半球的受光情况随公转交换。 | [![北半球夏至时地球的受光情况](docs/images/08-earth-summer.jpg)](docs/images/08-earth-summer.jpg) |
+| **日食**。月球来到太阳和地球之间，月影投到地球的白昼一侧。 | [![日食时月球在日地之间](docs/images/09-solar-eclipse.jpg)](docs/images/09-solar-eclipse.jpg) |
+| **月食**。月球经过地球的影子，有时会显出暗红色。 | [![月食时月球进入地球的影子](docs/images/10-lunar-eclipse.jpg)](docs/images/10-lunar-eclipse.jpg) |
+| **城市近空**。观察北京的道路与街区，再试着一路拉远回到地球全景。 | [![北京上空的卫星影像，图内含 EOX 署名](docs/images/11-earth-beijing.jpg)](docs/images/11-earth-beijing.jpg) |
+
+## 一直拉远
+
+| 观察什么 | 教学画面 |
+| --- | --- |
+| **太阳系**。太阳周围有八颗行星。可以边播放边数一数。 | [![太阳系总览](docs/images/01-solar-system.jpg)](docs/images/01-solar-system.jpg) |
+| **太阳系随行**。行星一边绕太阳转，一边与太阳共同前进。彩线标出它们走过的路径。 | [![太阳系随行，带彩色轨迹](docs/images/02-solar-travel.jpg)](docs/images/02-solar-travel.jpg) |
+| **银河公转**。图中的金色亮点是整个太阳系。沿金色轨道转动一圈，对应太阳系绕银心公转一周。 | [![银河系与太阳系的银心公转轨道](docs/images/03-milky-way.jpg)](docs/images/03-milky-way.jpg) |
+| **本星系群**。银河系和邻近的仙女座星系开始同框。 | [![本星系群中的银河系和仙女座星系](docs/images/04-local-group.jpg)](docs/images/04-local-group.jpg) |
+| **宇宙远景**。金色标记指着银河系。画面里的大量光点用来表示远方星系。 | [![宇宙远景中银河系缩成一个带标记的光点](docs/images/05-deep-universe.jpg)](docs/images/05-deep-universe.jpg) |
+
+点击任意图片可打开原图。希望把图片一次保存下来的老师，可以使用页面开头的教学截图 ZIP。
+
+## 在电脑上运行
+
+安装并启动 Docker，在解压后的项目目录运行：
+
+```sh
+docker compose up --build -d
+```
+
+然后打开 [http://127.0.0.1:18138/](http://127.0.0.1:18138/)。
+
+- 滚轮、双指捏合或底部标尺可以无级缩放。拖动查看不同方向。
+- 「随行」「银河公转」「地球现象」提供快速入口。拉远过银河全景也可在右侧点击「继续拉远到宇宙」。
+- 空格暂停或播放，方向键旋转，加减键缩放，Home 返回总览。
+- 默认快速演示。需要观察真实的周期比例时，点击右上角切换到「1× 真实周期」。
+
+太阳系的天体尺寸、间距和初始位置经过可视化调整。地球轨道保留实际偏心率。日月食为示意演示。远景使用程序生成的星系分布，最远取景尺度约 119 亿光年；仙女座星系的约 250 万光年距离采用观测资料，方向为示意。
+
+开发检查可运行 `node --test`。浏览器端使用 Three.js，Docker 构建产物由 Nginx 提供。
+
+## 复用和注明出处
+
+- **代码**按照 [MIT 许可证](LICENSE) 发布。复制或分发代码时保留版权和许可证说明。
+- **本项目原创教学文字与截图的原创呈现部分**采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。欢迎放进课件、讲义或其他教学资源。复用时请注明出处、链接许可证并说明有无改动。
+- **第三方素材**保留原授权和署名。使用带地表影像的截图，请保留图中的 EOX 署名。转用行星或星空纹理时，请保留 Solar System Scope / INOVE 署名。
+
+署名示例：
+
+> 画面来源：[太阳系 · Solar Atlas](https://github.com/baozitao/solar-atlas)，CC BY 4.0。改动：裁切。
+
+### 素材与科学资料
+
+- 行星、太阳、月球、土星环和近景星空纹理由 [Solar System Scope / INOVE](https://extension.solarsystemscope.com/textures/) 提供，采用 CC BY 4.0。本项目重新编码并将纹理用于 3D 渲染。
+- 城市影像采用 [EOxCloudless 2016](https://cloudless.eox.at/license-non-commercial) 的 CC BY 4.0 马赛克，图片已裁切、投影及重新编码用于网页场景。署名：EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 & 2017)。
+- 数据参考 [NASA 地球参数](https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html)、[NASA 四季资料](https://science.nasa.gov/helio-and-you-seasons-on-earth-mars-and-beyond/)、[NASA 日月食资料](https://science.nasa.gov/moon/eclipses/)、[JPL 行星参数](https://ssd.jpl.nasa.gov/planets/phys_par.html) 和 [NASA 仙女座星系资料](https://science.nasa.gov/mission/hubble/science/explore-the-night-sky/hubble-messier-catalog/messier-31/)。

@@ -1,0 +1,9 @@
+{
+  "name": "solar-atlas-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "vite build", "test": "node --test" },
+  "dependencies": { "three": "0.184.0" },
+  "devDependencies": { "vite": "7.3.1" }
+}
