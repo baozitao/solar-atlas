@@ -2,6 +2,7 @@ export const TAU = Math.PI * 2;
 export const AU = 149_597_870.7;
 export const LIGHT_YEAR = 9.46073047258e12;
 export const MIN_ZOOM = Math.log10(2.5);
+export const EARTH_STILL_ZOOM = 4.82;
 export const GALAXY_ZOOM = 18.03;
 export const MAX_ZOOM = 23.05;
 export const OVERVIEW = 9.18;

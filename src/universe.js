@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {
-  AU, LIGHT_YEAR, PLANETS, SUN, TAU, angularStep, clamp, earthDisplayRadius, mix, orbitXYZ, rad, smooth,
+  AU, EARTH_STILL_ZOOM, LIGHT_YEAR, PLANETS, SUN, TAU, angularStep, clamp, earthDisplayRadius, mix, orbitXYZ, rad, smooth,
 } from './model.js';
 import { SurfaceImagery } from './surface.js';
 import { SolarTravel, FLIGHT_VECTOR, travelStrength } from './travel.js';
@@ -427,7 +427,10 @@ export class Universe {
         body.phase=seek.initial+seek.delta*blend;
         if (seek.progress>=1) state.earthSeek=null;
       }
-      body.spin = angularStep(body.spin,step,b.rotateSeconds,b.demoSpin,demo);
+      // Keep Earth's surface and clouds in place while the Moon and sunlight keep moving.
+      const spinStep = b.id==='earth' && state.selected==='earth' ?
+        step*smooth(EARTH_STILL_ZOOM,5.75,state.zoom) : step;
+      body.spin = angularStep(body.spin,spinStep,b.rotateSeconds,b.demoSpin,demo);
       const axis = mix(b.semimajor,b.displayOrbit,layout);
       body.orbitAxis = axis;
       const moonPrimaryRadius=b.id==='earth'?earthDisplayRadius(state.zoom,b.radius,b.overviewRadius):b.radius;

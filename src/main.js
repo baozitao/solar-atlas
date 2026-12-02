@@ -2,7 +2,7 @@ import './style.css';
 import { TRAVEL_ZOOM, travelStrength } from './travel.js';
 import { EARTH_RECORD, WINTER_SOLSTICE, SUMMER_SOLSTICE, earthSeason } from './earth-scene.js';
 import { Universe } from './universe.js';
-import { clamp, mix, smooth, distanceText, MIN_ZOOM, MAX_ZOOM, GALAXY_ZOOM, OVERVIEW, PLANETS, SUN, TAU, orbitXYZ, rad, settleZoom } from './model.js';
+import { clamp, mix, smooth, distanceText, EARTH_STILL_ZOOM, MIN_ZOOM, MAX_ZOOM, GALAXY_ZOOM, OVERVIEW, PLANETS, SUN, TAU, orbitXYZ, rad, settleZoom } from './model.js';
 
 const $ = id => document.getElementById(id);
 const holder = $('universe'), labels = $('labels'), range = $('distance');
@@ -448,7 +448,7 @@ function updateHud() {
         const north=universe.earthScene.declination;
         caption=Math.abs(north)<2?'太阳接近直射赤道，南北半球受光相近。':
           north>0?'北极倾向太阳，北半球受光更多。':'北极背向太阳，南半球受光更多。';
-      } else caption='亮面朝向太阳，地轴倾斜 23.44°。';
+      } else caption=z<=EARTH_STILL_ZOOM ? '拖动查看地球，太阳光影和月球继续变化。' : '亮面朝向太阳，地轴倾斜 23.44°。';
     }
     objectName=current.name; objectType=current.type; field='天体直径';
     value=fmtNumber.format(current.radius*2)+' km'; note=current.note;
